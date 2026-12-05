@@ -28,6 +28,10 @@ export default defineConfig({
 
   projects: [
     {
+      name: 'api',
+      testMatch: /specs\/.*\.api\.spec\.ts/,
+    },
+    {
       name: 'setup',
       testMatch: /fixtures\/auth\.setup\.ts/,
     },
@@ -41,7 +45,7 @@ export default defineConfig({
     },
     {
       name: 'chromium',
-      testMatch: /specs\/(?!.*\.unauth\.).*\.spec\.ts/,
+      testMatch: /specs\/(?!.*\.(?:unauth|api)\.).*\.spec\.ts/,
       dependencies: ['setup'],
       use: {
         ...devices['Desktop Chrome'],
@@ -50,7 +54,7 @@ export default defineConfig({
     },
     {
       name: 'mobile-chrome',
-      testMatch: /specs\/(?!.*\.unauth\.).*\.spec\.ts/,
+      testMatch: /specs\/(?!.*\.(?:unauth|api)\.).*\.spec\.ts/,
       dependencies: ['setup'],
       use: {
         ...devices['Pixel 7'],

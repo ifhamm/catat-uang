@@ -19,7 +19,11 @@ export const OfflineBanner: React.FC = () => {
   if (isOnline) return null;
 
   return (
-    <div className="fixed top-0 inset-x-0 z-50 bg-honey-soft text-honey border-b border-line animate-fade-in">
+    <div
+      role="status"
+      aria-live="polite"
+      className="fixed top-0 inset-x-0 z-50 bg-honey-soft text-honey border-b border-line animate-fade-in"
+    >
       <div className="max-w-md mx-auto px-4 py-2 flex items-center justify-center gap-2 text-xs font-semibold">
         <WifiOff className="w-3.5 h-3.5" aria-hidden="true" />
         <span>Sedang offline. Catatan baru belum bisa disimpan.</span>

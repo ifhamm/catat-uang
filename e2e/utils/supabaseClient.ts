@@ -67,6 +67,7 @@ export async function createAuthenticatedSupabaseClient(): Promise<{
   client: SupabaseClient;
   userId: string;
   email: string;
+  accessToken: string;
 }> {
   const { supabaseUrl, supabaseAnonKey, email, password } = getE2ECredentials();
 
@@ -79,11 +80,11 @@ export async function createAuthenticatedSupabaseClient(): Promise<{
   });
 
   const { data, error } = await client.auth.signInWithPassword({ email, password });
-  if (error || !data.user) {
-    throw new Error(`Failed to sign in E2E user (${email}): ${error?.message ?? 'no user returned'}`);
+  if (error || !data.user || !data.session) {
+    throw new Error(`Failed to sign in E2E user (${email}): ${error?.message ?? 'no session returned'}`);
   }
 
-  return { client, userId: data.user.id, email };
+  return { client, userId: data.user.id, email, accessToken: data.session.access_token };
 }
 
 /**
@@ -126,7 +127,7 @@ export class E2EDataManager {
   readonly tag: string;
   private readonly createdTransactionIds = new Set<string>();
   private hasTaggedData = false;
-  private authContext: { client: SupabaseClient; userId: string } | null = null;
+  private authContext: { client: SupabaseClient; userId: string; accessToken: string } | null = null;
 
   constructor() {
     this.tag = `E2E-${crypto.randomBytes(4).toString('hex')}`;
@@ -137,10 +138,18 @@ export class E2EDataManager {
     return `[${this.tag}] ${label}`;
   }
 
-  private async ensureAuth(): Promise<{ client: SupabaseClient; userId: string }> {
+  trackTransactionId(id: string): void {
+    this.createdTransactionIds.add(id);
+  }
+
+  private async ensureAuth(): Promise<{
+    client: SupabaseClient;
+    userId: string;
+    accessToken: string;
+  }> {
     if (!this.authContext) {
-      const { client, userId } = await createAuthenticatedSupabaseClient();
-      this.authContext = { client, userId };
+      const { client, userId, accessToken } = await createAuthenticatedSupabaseClient();
+      this.authContext = { client, userId, accessToken };
     }
     return this.authContext;
   }
@@ -148,6 +157,11 @@ export class E2EDataManager {
   async getUserId(): Promise<string> {
     const { userId } = await this.ensureAuth();
     return userId;
+  }
+
+  async getAccessToken(): Promise<string> {
+    const { accessToken } = await this.ensureAuth();
+    return accessToken;
   }
 
   async seedTransaction(input: SeedTransactionInput): Promise<TransactionRecord> {
