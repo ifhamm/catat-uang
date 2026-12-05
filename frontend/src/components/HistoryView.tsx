@@ -1,6 +1,15 @@
 import React, { useState } from 'react';
 import { Transaction } from '../types';
-import { TrendingDown, TrendingUp, Calendar, Trash2, Edit3, X, ChevronLeft, ChevronRight } from 'lucide-react';
+import {
+  TrendingDown,
+  TrendingUp,
+  Calendar,
+  Trash2,
+  Edit3,
+  X,
+  ChevronLeft,
+  ChevronRight,
+} from 'lucide-react';
 import { formatRupiah } from '../utils/format';
 
 interface HistoryViewProps {
@@ -19,7 +28,7 @@ export const HistoryView: React.FC<HistoryViewProps> = ({
   onChangeMonth,
   onEdit,
   onDelete,
-  isLoading
+  isLoading,
 }) => {
   const [filterType, setFilterType] = useState<'ALL' | 'EXPENSE' | 'INCOME'>('ALL');
   const [selectedTx, setSelectedTx] = useState<Transaction | null>(null);
@@ -67,7 +76,7 @@ export const HistoryView: React.FC<HistoryViewProps> = ({
     if (dateStr === yesterday) return 'Kemarin';
 
     return new Date(
-      ...dateStr.split('-').map(Number) as [number, number, number]
+      ...(dateStr.split('-').map(Number) as [number, number, number])
     ).toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long' });
   };
 
@@ -75,7 +84,7 @@ export const HistoryView: React.FC<HistoryViewProps> = ({
     voice: 'Suara',
     text: 'Tulisan',
     manual: 'Manual',
-    image: 'Tangkapan layar'
+    image: 'Tangkapan layar',
   };
 
   const handleDelete = async () => {
@@ -94,48 +103,59 @@ export const HistoryView: React.FC<HistoryViewProps> = ({
   return (
     <div className="space-y-4 pb-28">
       {/* Month Navigator */}
-      <div className="flex items-center justify-center gap-1">
+      <div className="flex items-center justify-center gap-2">
         <button
+          type="button"
           onClick={handlePrevMonth}
           aria-label="Bulan sebelumnya"
-          className="p-2 rounded-full text-muted hover:text-ink hover:bg-paper-2 transition-colors"
+          className="w-10 h-10 rounded-full flex items-center justify-center text-muted hover:text-ink hover:bg-paper-2 active:scale-[0.98] transition-[background-color,color,transform] duration-[140ms]"
         >
-          <ChevronLeft className="w-4 h-4" />
+          <ChevronLeft className="w-4 h-4" aria-hidden="true" />
         </button>
         <span className="text-sm font-semibold text-ink capitalize min-w-[10rem] text-center">
           {formatMonthTitle(currentMonth)}
         </span>
         <button
+          type="button"
           onClick={handleNextMonth}
           aria-label="Bulan berikutnya"
-          className="p-2 rounded-full text-muted hover:text-ink hover:bg-paper-2 transition-colors"
+          className="w-10 h-10 rounded-full flex items-center justify-center text-muted hover:text-ink hover:bg-paper-2 active:scale-[0.98] transition-[background-color,color,transform] duration-[140ms]"
         >
-          <ChevronRight className="w-4 h-4" />
+          <ChevronRight className="w-4 h-4" aria-hidden="true" />
         </button>
       </div>
 
       {/* Filter Tabs */}
-      <div className="flex bg-paper-2 p-1 rounded-2xl text-[13px] font-semibold">
+      <div className="flex bg-paper-2 p-1 rounded-[10px] text-[13px] font-semibold">
         <button
+          type="button"
           onClick={() => setFilterType('ALL')}
-          className={`flex-1 py-2 rounded-xl transition-all ${
-            filterType === 'ALL' ? 'bg-card text-ink shadow-sm' : 'text-muted hover:text-ink'
+          className={`flex-1 min-h-[38px] py-2 rounded-[10px] transition-colors duration-[140ms] ${
+            filterType === 'ALL'
+              ? 'bg-card text-ink border border-line'
+              : 'text-muted hover:text-ink border border-transparent'
           }`}
         >
           Semua
         </button>
         <button
+          type="button"
           onClick={() => setFilterType('EXPENSE')}
-          className={`flex-1 py-2 rounded-xl transition-all ${
-            filterType === 'EXPENSE' ? 'bg-card text-clay-deep shadow-sm' : 'text-muted hover:text-ink'
+          className={`flex-1 min-h-[38px] py-2 rounded-[10px] transition-colors duration-[140ms] ${
+            filterType === 'EXPENSE'
+              ? 'bg-card text-clay-deep border border-line'
+              : 'text-muted hover:text-ink border border-transparent'
           }`}
         >
           Pengeluaran
         </button>
         <button
+          type="button"
           onClick={() => setFilterType('INCOME')}
-          className={`flex-1 py-2 rounded-xl transition-all ${
-            filterType === 'INCOME' ? 'bg-card text-sage-deep shadow-sm' : 'text-muted hover:text-ink'
+          className={`flex-1 min-h-[38px] py-2 rounded-[10px] transition-colors duration-[140ms] ${
+            filterType === 'INCOME'
+              ? 'bg-card text-sage-deep border border-line'
+              : 'text-muted hover:text-ink border border-transparent'
           }`}
         >
           Pemasukan
@@ -149,36 +169,38 @@ export const HistoryView: React.FC<HistoryViewProps> = ({
         </div>
       ) : dates.length === 0 ? (
         <div className="paper-card rounded-2xl p-10 text-center space-y-2">
-          <Calendar className="w-8 h-8 mx-auto text-muted mb-2" />
+          <Calendar className="w-7 h-7 mx-auto text-muted mb-2" aria-hidden="true" />
           <div className="text-sm font-semibold text-ink">Belum ada riwayat</div>
           <p className="text-[13px] text-muted">Tidak ada catatan untuk periode ini.</p>
         </div>
       ) : (
         <div className="space-y-4">
           {dates.map((date) => (
-            <div key={date} className="space-y-2">
-              <div className="text-xs font-semibold text-muted px-2 flex items-center gap-1.5">
-                <span className="w-1.5 h-1.5 rounded-full bg-sage" />
-                <span>{formatDateHeader(date)}</span>
+            <div key={date} className="space-y-1.5">
+              <div className="text-xs font-semibold text-muted px-1">
+                {formatDateHeader(date)}
               </div>
 
               <div className="paper-card rounded-2xl divide-y divide-line overflow-hidden">
                 {groupedByDate[date].map((tx) => (
-                  <div
+                  <button
                     key={tx.id}
+                    type="button"
                     onClick={() => setSelectedTx(tx)}
-                    className="p-4 flex items-center justify-between hover:bg-paper transition-colors cursor-pointer"
+                    className="w-full text-left px-4 py-3.5 flex items-center justify-between hover:bg-paper active:bg-paper-2 transition-colors duration-[140ms]"
                   >
                     <div className="flex items-center gap-3 min-w-0">
                       <div
-                        className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${
-                          tx.type === 'INCOME' ? 'bg-sage-soft text-sage-deep' : 'bg-clay-soft text-clay-deep'
+                        className={`w-9 h-9 rounded-[10px] flex items-center justify-center shrink-0 ${
+                          tx.type === 'INCOME'
+                            ? 'bg-sage-soft text-sage-deep'
+                            : 'bg-clay-soft text-clay-deep'
                         }`}
                       >
                         {tx.type === 'INCOME' ? (
-                          <TrendingUp className="w-4 h-4" />
+                          <TrendingUp className="w-4 h-4" aria-hidden="true" />
                         ) : (
-                          <TrendingDown className="w-4 h-4" />
+                          <TrendingDown className="w-4 h-4" aria-hidden="true" />
                         )}
                       </div>
                       <div className="min-w-0">
@@ -194,9 +216,10 @@ export const HistoryView: React.FC<HistoryViewProps> = ({
                         tx.type === 'INCOME' ? 'text-sage-deep' : 'text-ink'
                       }`}
                     >
-                      {tx.type === 'INCOME' ? '+' : '-'}{formatRupiah(tx.amount_idr)}
+                      {tx.type === 'INCOME' ? '+' : '-'}
+                      {formatRupiah(tx.amount_idr)}
                     </div>
-                  </div>
+                  </button>
                 ))}
               </div>
             </div>
@@ -206,28 +229,31 @@ export const HistoryView: React.FC<HistoryViewProps> = ({
 
       {/* Transaction Detail Dialog */}
       {selectedTx && (
-        <div className="fixed inset-0 bg-ink/25 backdrop-blur-sm z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 animate-fade-in">
-          <div className="sheet w-full max-w-md rounded-t-3xl sm:rounded-3xl border-t sm:border border-line p-6 animate-slide-up space-y-5 text-ink">
+        <div className="fixed inset-0 bg-ink/35 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 animate-fade-in">
+          <div className="sheet w-full max-w-md rounded-t-2xl sm:rounded-2xl border-t sm:border border-line p-6 pb-[calc(1.5rem+env(safe-area-inset-bottom))] sm:pb-6 animate-slide-up space-y-5 text-ink">
             <div className="flex items-center justify-between border-b border-line pb-3">
               <span className="text-[13px] font-bold text-ink">Detail catatan</span>
               <button
+                type="button"
                 onClick={() => setSelectedTx(null)}
                 aria-label="Tutup"
-                className="w-8 h-8 rounded-full bg-paper-2 hover:bg-line flex items-center justify-center text-muted hover:text-ink transition-colors"
+                className="w-9 h-9 rounded-full bg-paper-2 hover:bg-line active:scale-[0.98] flex items-center justify-center text-muted hover:text-ink transition-[background-color,color,transform] duration-[140ms]"
               >
-                <X className="w-4 h-4" />
+                <X className="w-4 h-4" aria-hidden="true" />
               </button>
             </div>
 
             <div className="text-center py-1">
               <span
                 className={`inline-block px-3 py-1 rounded-full text-xs font-bold mb-2 ${
-                  selectedTx.type === 'INCOME' ? 'bg-sage-soft text-sage-deep' : 'bg-clay-soft text-clay-deep'
+                  selectedTx.type === 'INCOME'
+                    ? 'bg-sage-soft text-sage-deep'
+                    : 'bg-clay-soft text-clay-deep'
                 }`}
               >
                 {selectedTx.type === 'INCOME' ? 'Pemasukan' : 'Pengeluaran'}
               </span>
-              <div className="text-3xl font-extrabold text-ink tabular-nums tracking-tight">
+              <div className="text-3xl font-bold text-ink tabular-nums tracking-tight">
                 {formatRupiah(selectedTx.amount_idr)}
               </div>
               <div className="text-sm font-semibold text-ink-soft mt-1">
@@ -235,38 +261,44 @@ export const HistoryView: React.FC<HistoryViewProps> = ({
               </div>
             </div>
 
-            <div className="bg-paper rounded-2xl px-4 py-1 text-[13px] divide-y divide-line">
+            <div className="bg-paper border border-line rounded-[10px] px-4 py-1 text-[13px] divide-y divide-line">
               <div className="flex justify-between py-2.5">
                 <span className="text-muted">Kategori</span>
                 <span className="font-semibold text-ink">{selectedTx.category}</span>
               </div>
               <div className="flex justify-between py-2.5">
                 <span className="text-muted">Tanggal</span>
-                <span className="font-semibold text-ink">{formatDateHeader(selectedTx.occurred_on)}</span>
+                <span className="font-semibold text-ink tabular-nums">
+                  {formatDateHeader(selectedTx.occurred_on)}
+                </span>
               </div>
               <div className="flex justify-between py-2.5">
                 <span className="text-muted">Ditambahkan dari</span>
-                <span className="font-semibold text-ink">{sourceLabel[selectedTx.source] || selectedTx.source}</span>
+                <span className="font-semibold text-ink">
+                  {sourceLabel[selectedTx.source] || selectedTx.source}
+                </span>
               </div>
             </div>
 
             <div className="grid grid-cols-2 gap-3 pt-1">
               <button
+                type="button"
                 onClick={handleDelete}
                 disabled={isDeleting}
-                className="py-3 px-4 rounded-2xl bg-clay-soft border border-clay/25 text-clay-deep text-[13px] font-bold flex items-center justify-center gap-1.5 transition-colors disabled:opacity-60"
+                className="min-h-[44px] py-3 px-4 rounded-[10px] bg-clay-soft hover:bg-clay/15 border border-clay/25 text-clay-deep text-[13px] font-bold flex items-center justify-center gap-1.5 active:scale-[0.98] transition-[background-color,transform] duration-[140ms] disabled:opacity-50 disabled:cursor-not-allowed"
               >
-                <Trash2 className="w-4 h-4" />
+                <Trash2 className="w-4 h-4" aria-hidden="true" />
                 <span>{isDeleting ? 'Menghapus…' : 'Hapus'}</span>
               </button>
               <button
+                type="button"
                 onClick={() => {
                   onEdit(selectedTx);
                   setSelectedTx(null);
                 }}
-                className="py-3 px-4 rounded-2xl bg-sage text-white text-[13px] font-bold flex items-center justify-center gap-1.5 shadow-[0_10px_22px_-12px_rgba(94,124,88,0.9)] transition-all active:scale-95"
+                className="min-h-[44px] py-3 px-4 rounded-[10px] bg-sage hover:bg-sage-deep text-white text-[13px] font-bold flex items-center justify-center gap-1.5 active:scale-[0.98] transition-[background-color,transform] duration-[140ms]"
               >
-                <Edit3 className="w-4 h-4" />
+                <Edit3 className="w-4 h-4" aria-hidden="true" />
                 <span>Ubah</span>
               </button>
             </div>

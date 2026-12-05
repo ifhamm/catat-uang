@@ -5,13 +5,19 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "dev:worker": "wrangler dev",
     "build": "tsc && vite build",
+    "deploy": "npm run build && wrangler deploy",
     "typecheck:sw": "tsc -p tsconfig.sw.json",
+    "typecheck:worker": "tsc -p tsconfig.worker.json",
+    "test:worker": "vitest run --config vitest.worker.config.ts",
     "preview": "vite preview",
     "generate-pwa-assets": "pwa-assets-generator"
   },
   "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261201.1",
     "@tailwindcss/postcss": "^4.3.3",
+    "@types/pg": "^8.23.1",
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
     "@vite-pwa/assets-generator": "^2.0.0",
@@ -22,14 +28,21 @@
     "typescript": "~6.0.2",
     "vite": "^8.3.0",
     "vite-plugin-pwa": "^2.0.0",
+    "vitest": "^5.1.2",
     "workbox-precaching": "^7.4.1",
-    "workbox-routing": "^7.4.1"
+    "workbox-routing": "^7.4.1",
+    "wrangler": "^4.170.0"
   },
   "dependencies": {
     "@fontsource/plus-jakarta-sans": "^5.3.0",
+    "@google/generative-ai": "^0.24.1",
     "@supabase/supabase-js": "^2.118.0",
+    "hono": "^4.13.23",
+    "jose": "^6.2.19",
     "lucide-react": "^1.47.0",
+    "pg": "^8.23.1",
     "react": "^19.3.0",
-    "react-dom": "^19.3.0"
+    "react-dom": "^19.3.0",
+    "zod": "^4.6.7"
   }
 }

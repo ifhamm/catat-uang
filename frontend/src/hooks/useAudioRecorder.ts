@@ -72,6 +72,7 @@ export function useAudioRecorder() {
     setStatus,
     mimeType,
     errorMessage,
+    setErrorMessage,
     startRecording,
     stopRecording
   };

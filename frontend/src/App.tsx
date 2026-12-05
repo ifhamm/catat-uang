@@ -13,11 +13,24 @@ import { TransactionDraftModal } from './components/TransactionDraftModal';
 import { QuickTextInputModal } from './components/QuickTextInputModal';
 import { UndoToast } from './components/UndoToast';
 import { LoginView } from './components/LoginView';
+import { ResetPasswordView } from './components/ResetPasswordView';
 import { OfflineBanner } from './components/OfflineBanner';
 import { InstallPrompt } from './components/InstallPrompt';
+import { BrandMark } from './components/BrandMark';
 
 export function App() {
-  const { session, user, isLoading: isAuthLoading, signIn, signUp, signOut } = useAuth();
+  const {
+    session,
+    user,
+    isLoading: isAuthLoading,
+    isPasswordRecovery,
+    signIn,
+    signUp,
+    requestPasswordReset,
+    updatePassword,
+    cancelPasswordRecovery,
+    signOut,
+  } = useAuth();
   const [activeTab, setActiveTab] = useState<'HOME' | 'HISTORY'>('HOME');
   const [currentMonth, setCurrentMonth] = useState<string>(() => new Date().toISOString().slice(0, 7));
 
@@ -40,7 +53,7 @@ export function App() {
   } | null>(null);
 
   // Voice recording hook (Tahap A)
-  const { status, setStatus, errorMessage, startRecording, stopRecording } = useAudioRecorder();
+  const { status, setStatus, errorMessage, setErrorMessage, startRecording, stopRecording } = useAudioRecorder();
 
   // Screenshot capture state — same lifecycle as the voice recorder
   const [isParsingImage, setIsParsingImage] = useState<boolean>(false);
@@ -111,6 +124,7 @@ export function App() {
       try {
         const { blob } = await stopRecording();
         setStatus('PROCESSING');
+        setErrorMessage('');
         const voiceResult = await api.parseVoice(blob);
 
         setStatus('SUCCESS');
@@ -127,6 +141,7 @@ export function App() {
         });
       } catch (err: any) {
         console.error('Voice processing error:', err);
+        setErrorMessage(err?.message || 'Gagal memproses suara. Coba lagi.');
         setStatus('ERROR');
       }
     }
@@ -301,14 +316,33 @@ export function App() {
 
   if (isAuthLoading) {
     return (
-      <div className="min-h-screen bg-paper text-ink font-sans flex items-center justify-center">
-        <Loader2 className="w-6 h-6 text-sage animate-spin" />
+      <div
+        role="status"
+        aria-label="Memuat sesi"
+        className="min-h-screen bg-paper text-ink font-sans flex items-center justify-center"
+      >
+        <Loader2 className="w-6 h-6 text-sage animate-spin" aria-hidden="true" />
       </div>
     );
   }
 
+  if (isPasswordRecovery) {
+    return (
+      <ResetPasswordView
+        onUpdatePassword={updatePassword}
+        onCancel={cancelPasswordRecovery}
+      />
+    );
+  }
+
   if (!session) {
-    return <LoginView onSignIn={signIn} onSignUp={signUp} />;
+    return (
+      <LoginView
+        onSignIn={signIn}
+        onSignUp={signUp}
+        onRequestPasswordReset={requestPasswordReset}
+      />
+    );
   }
 
   return (
@@ -330,23 +364,22 @@ export function App() {
 
       <div className="max-w-md mx-auto min-h-screen flex flex-col px-4 pt-6">
         {/* App Bar Header */}
-        <header className="flex items-center gap-2.5 mb-6">
-          <div className="w-9 h-9 rounded-2xl bg-sage-soft text-sage-deep flex items-center justify-center font-extrabold text-sm">
-            CU
-          </div>
+        <header className="flex items-center gap-3 mb-6">
+          <BrandMark size={36} />
           <div className="flex-1 min-w-0">
-            <h1 className="text-[15px] font-extrabold text-ink tracking-tight leading-tight">Catat Uang</h1>
+            <h1 className="text-[15px] font-bold text-ink tracking-tight leading-tight">Catat Uang</h1>
             <p className="text-xs text-muted leading-tight truncate">
               {user?.email ?? 'Catatan keuangan harian'}
             </p>
           </div>
           <button
+            type="button"
             onClick={() => void signOut()}
             aria-label="Keluar"
             title="Keluar"
-            className="w-9 h-9 rounded-full bg-paper-2 hover:bg-line flex items-center justify-center text-muted hover:text-clay-deep transition-colors"
+            className="w-10 h-10 rounded-full bg-paper-2 hover:bg-line active:scale-[0.98] flex items-center justify-center text-muted hover:text-clay-deep transition-[background-color,color,transform] duration-[140ms]"
           >
-            <LogOut className="w-4 h-4" />
+            <LogOut className="w-4 h-4" aria-hidden="true" />
           </button>
         </header>
 
@@ -424,11 +457,11 @@ export function App() {
 
 const ConfigMissingView: React.FC = () => (
   <div className="min-h-screen bg-paper text-ink font-sans flex items-center justify-center px-5 py-10">
-    <div className="paper-card rounded-3xl p-6 max-w-sm text-center">
-      <div className="w-12 h-12 rounded-2xl bg-honey-soft text-honey flex items-center justify-center font-extrabold mx-auto mb-3">
-        CU
+    <div className="paper-card rounded-2xl p-6 max-w-sm text-center">
+      <div className="flex justify-center mb-3">
+        <BrandMark size={48} />
       </div>
-      <h1 className="text-base font-extrabold tracking-tight">Aplikasi belum siap</h1>
+      <h1 className="text-base font-bold tracking-tight">Aplikasi belum siap</h1>
       <p className="text-sm text-muted mt-1.5">
         Kunci akses Supabase belum diatur. Hubungi pemilik aplikasi untuk melengkapi konfigurasi.
       </p>

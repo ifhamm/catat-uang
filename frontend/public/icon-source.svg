@@ -1,25 +1,19 @@
-<svg width="512" height="512" viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg">
-  <defs>
-    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#6f8f67" />
-      <stop offset="1" stop-color="#4a6245" />
-    </linearGradient>
-  </defs>
+<svg width="512" height="512" viewBox="0 0 512 512" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <!-- Flat sage rounded base -->
+  <rect width="512" height="512" rx="128" fill="#5e7c58" />
 
-  <!-- Full-bleed rounded square background -->
-  <rect width="512" height="512" rx="116" fill="url(#bg)" />
+  <!-- Cream pocket-ledger sheet with folded top-right corner -->
+  <path
+    d="M128 112C128 103.163 135.163 96 144 96H304L384 176V400C384 408.837 376.837 416 368 416H144C135.163 416 128 408.837 128 400V112Z"
+    fill="#f5f1e9"
+  />
+  <path d="M304 96V160C304 168.837 311.163 176 320 176H384L304 96Z" fill="#dfd7c6" />
 
-  <!-- Coin -->
-  <circle cx="256" cy="256" r="126" fill="#f5f1e9" />
-  <circle cx="256" cy="256" r="126" fill="none" stroke="#e6dfd1" stroke-width="6" />
+  <!-- Clay bookmark ribbon -->
+  <path d="M176 96H224V164L200 145.6L176 164V96Z" fill="#b95a3c" />
 
-  <!-- Rising bars: daily tracking -->
-  <g fill="#5e7c58">
-    <rect x="185" y="284" width="36" height="54" rx="18" />
-    <rect x="238" y="248" width="36" height="90" rx="18" />
-    <rect x="291" y="204" width="36" height="134" rx="18" />
-  </g>
-
-  <!-- Accent dot -->
-  <circle cx="321" cy="188" r="17" fill="#b95a3c" />
+  <!-- Three ledger-voice strokes -->
+  <rect x="176" y="224" width="96" height="24" rx="12" fill="#2b2721" />
+  <rect x="176" y="280" width="160" height="24" rx="12" fill="#5e7c58" />
+  <rect x="176" y="336" width="120" height="24" rx="12" fill="#2b2721" fill-opacity="0.55" />
 </svg>

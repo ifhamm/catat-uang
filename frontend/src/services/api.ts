@@ -2,11 +2,7 @@ import { Transaction, MonthSummary, DraftTransaction } from '../types';
 import { supabase } from '../lib/supabase';
 
 const configuredBase = (import.meta.env.VITE_API_URL as string | undefined)?.trim();
-const API_BASE = configuredBase
-  ? configuredBase.replace(/\/+$/, '')
-  : import.meta.env.DEV
-    ? `http://${window.location.hostname}:3001`
-    : '';
+const API_BASE = configuredBase ? configuredBase.replace(/\/+$/, '') : '';
 
 let unauthorizedHandler: (() => void) | null = null;
 
@@ -28,10 +24,6 @@ async function getAccessToken(): Promise<string | null> {
  * which covers the Render free-tier cold start (~60s) and short network blips.
  */
 async function request(path: string, init: RequestInit = {}, allowRetry = true): Promise<Response> {
-  if (!API_BASE) {
-    throw new Error('Alamat backend belum dikonfigurasi.');
-  }
-
   const headers = new Headers(init.headers);
   const token = await getAccessToken();
   if (token) headers.set('Authorization', `Bearer ${token}`);

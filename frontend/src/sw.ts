@@ -17,10 +17,10 @@ cleanupOutdatedCaches()
 self.skipWaiting()
 self.clients.claim()
 
-// SPA navigation -> cached app shell, but never for API routes.
+// SPA navigation -> cached app shell, but never for API or health routes.
 registerRoute(
   new NavigationRoute(createHandlerBoundToURL('/index.html'), {
-    denylist: [/^\/api/],
+    denylist: [/^\/api/, /^\/health/],
   }),
 )
 
