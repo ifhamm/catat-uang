@@ -184,13 +184,19 @@ export const LoginView: React.FC<LoginViewProps> = ({
           )}
 
           {successMsg && (
-            <div className="bg-sage-soft border border-sage/25 text-sage-deep rounded-[10px] p-3 text-xs font-medium">
+            <div
+              role="status"
+              className="bg-sage-soft border border-sage/25 text-sage-deep rounded-[10px] p-3 text-xs font-medium"
+            >
               {successMsg}
             </div>
           )}
 
           {errorMsg && (
-            <div className="text-xs font-medium text-clay-deep bg-clay-soft p-2.5 rounded-[10px]">
+            <div
+              role="alert"
+              className="text-xs font-medium text-clay-deep bg-clay-soft p-2.5 rounded-[10px]"
+            >
               {errorMsg}
             </div>
           )}

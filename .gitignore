@@ -50,3 +50,9 @@ coverage/
 .dev.vars*
 !.dev.vars.example
 !.env.example
+
+# Playwright E2E
+playwright-report/
+test-results/
+playwright/.auth/
+.env.e2e
