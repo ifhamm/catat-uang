@@ -87,6 +87,37 @@ export async function createAuthenticatedSupabaseClient(): Promise<{
 }
 
 /**
+ * Returns today's YYYY-MM-DD date string matching `App.tsx` / `HistoryView.tsx`.
+ */
+export function getAppTodayDate(): string {
+  return new Date().toISOString().slice(0, 10);
+}
+
+/**
+ * Computes a past month's `YYYY-MM`, sample date (`YYYY-MM-15`), and Indonesian
+ * display title matching `HomeView.tsx`'s month navigation and header formatter.
+ */
+export function getPastMonthInfo(monthsAgo: number): {
+  month: string;
+  sampleDate: string;
+  displayTitle: string;
+} {
+  const currentMonth = new Date().toISOString().slice(0, 7);
+  const parts = currentMonth.split('-').map(Number);
+  const year = parts[0] ?? new Date().getUTCFullYear();
+  const mon = parts[1] ?? new Date().getUTCMonth() + 1;
+  const target = new Date(year, mon - 1 - monthsAgo, 1);
+  const targetMonth = `${target.getFullYear()}-${String(target.getMonth() + 1).padStart(2, '0')}`;
+  const displayTitle = target.toLocaleDateString('id-ID', { month: 'long', year: 'numeric' });
+
+  return {
+    month: targetMonth,
+    sampleDate: `${targetMonth}-15`,
+    displayTitle,
+  };
+}
+
+/**
  * Manages parallel-safe test data isolation for a single Playwright test.
  * Every seeded record carries a unique `[E2E-<hex>]` tag and its ID is tracked
  * so teardown removes only data created by this test run.
@@ -94,6 +125,7 @@ export async function createAuthenticatedSupabaseClient(): Promise<{
 export class E2EDataManager {
   readonly tag: string;
   private readonly createdTransactionIds = new Set<string>();
+  private hasTaggedData = false;
   private authContext: { client: SupabaseClient; userId: string } | null = null;
 
   constructor() {
@@ -101,6 +133,7 @@ export class E2EDataManager {
   }
 
   tagDescription(label: string): string {
+    this.hasTaggedData = true;
     return `[${this.tag}] ${label}`;
   }
 
@@ -119,19 +152,13 @@ export class E2EDataManager {
 
   async seedTransaction(input: SeedTransactionInput): Promise<TransactionRecord> {
     const { client, userId } = await this.ensureAuth();
-    const todayJakarta = new Intl.DateTimeFormat('en-CA', {
-      timeZone: 'Asia/Jakarta',
-      year: 'numeric',
-      month: '2-digit',
-      day: '2-digit',
-    }).format(new Date());
 
     const payload = {
       user_id: userId,
       type: input.type,
       amount_idr: input.amount_idr,
       currency: 'IDR',
-      occurred_on: input.occurred_on ?? todayJakarta,
+      occurred_on: input.occurred_on ?? getAppTodayDate(),
       category: input.category,
       description: this.tagDescription(input.description ?? 'Seeded transaction'),
       source: input.source ?? 'manual',
@@ -155,11 +182,32 @@ export class E2EDataManager {
   }
 
   /**
+   * Lists all transactions tagged by this test instance, including soft-deleted
+   * records, so specs can assert database state and optimistic concurrency fields.
+   */
+  async listTaggedTransactions(): Promise<TransactionRecord[]> {
+    const { client, userId } = await this.ensureAuth();
+
+    const { data, error } = await client
+      .from('transactions')
+      .select('*')
+      .eq('user_id', userId)
+      .ilike('description', `%[${this.tag}]%`)
+      .order('created_at', { ascending: false });
+
+    if (error) {
+      throw new Error(`Failed to list tagged E2E transactions: ${error.message}`);
+    }
+
+    return (data ?? []) as TransactionRecord[];
+  }
+
+  /**
    * Hard-deletes all transactions created by this test (by tracked IDs and
    * unique tag fallback) along with any linked `operations` idempotency records.
    */
   async cleanup(): Promise<void> {
-    if (!this.authContext && this.createdTransactionIds.size === 0) {
+    if (!this.authContext && this.createdTransactionIds.size === 0 && !this.hasTaggedData) {
       return;
     }
 
@@ -181,6 +229,7 @@ export class E2EDataManager {
 
     const ids = Array.from(this.createdTransactionIds);
     if (ids.length === 0) {
+      this.hasTaggedData = false;
       return;
     }
 
@@ -205,5 +254,6 @@ export class E2EDataManager {
     }
 
     this.createdTransactionIds.clear();
+    this.hasTaggedData = false;
   }
 }

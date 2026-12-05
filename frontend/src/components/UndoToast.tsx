@@ -36,7 +36,11 @@ export const UndoToast: React.FC<UndoToastProps> = ({
   const progressRatio = Math.max(0, Math.min(1, timeLeft / durationSeconds));
 
   return (
-    <div className="fixed bottom-24 left-4 right-4 max-w-md mx-auto paper-card text-ink rounded-2xl p-4 z-50 animate-slide-up">
+    <div
+      role="status"
+      aria-live="polite"
+      className="fixed bottom-24 left-4 right-4 max-w-md mx-auto paper-card text-ink rounded-2xl p-4 z-50 animate-slide-up"
+    >
       <div className="flex items-center justify-between gap-3">
         <div className="flex items-center gap-3 min-w-0">
           <div className="w-9 h-9 rounded-[10px] bg-sage-soft text-sage-deep flex items-center justify-center shrink-0">

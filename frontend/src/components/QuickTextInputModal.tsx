@@ -75,11 +75,21 @@ export const QuickTextInputModal: React.FC<QuickTextInputModalProps> = ({
 
   return (
     <div className="fixed inset-0 bg-ink/35 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 animate-fade-in">
-      <div className="sheet w-full max-w-md rounded-t-2xl sm:rounded-2xl border-t sm:border border-line p-6 pb-[calc(1.5rem+env(safe-area-inset-bottom))] sm:pb-6 flex flex-col overflow-hidden animate-slide-up text-ink">
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="quick-text-modal-title"
+        className="sheet w-full max-w-md rounded-t-2xl sm:rounded-2xl border-t sm:border border-line p-6 pb-[calc(1.5rem+env(safe-area-inset-bottom))] sm:pb-6 flex flex-col overflow-hidden animate-slide-up text-ink"
+      >
         {/* Header */}
         <div className="flex items-center justify-between mb-5">
           <div>
-            <h2 className="text-[15px] font-bold text-ink tracking-tight">Ketik singkat</h2>
+            <h2
+              id="quick-text-modal-title"
+              className="text-[15px] font-bold text-ink tracking-tight"
+            >
+              Ketik singkat
+            </h2>
             <p className="text-xs text-muted mt-0.5">Tulis santai saja, seperti bicara</p>
           </div>
           <button
@@ -123,6 +133,7 @@ export const QuickTextInputModal: React.FC<QuickTextInputModalProps> = ({
         {/* Input */}
         <div className="space-y-3">
           <textarea
+            aria-label="Catatan transaksi"
             value={text}
             onChange={(e) => setText(e.target.value)}
             onKeyDown={(e) => {
@@ -142,7 +153,10 @@ export const QuickTextInputModal: React.FC<QuickTextInputModalProps> = ({
           />
 
           {errorMsg && (
-            <div className="text-xs font-medium text-clay-deep bg-clay-soft p-2.5 rounded-[10px]">
+            <div
+              role="alert"
+              className="text-xs font-medium text-clay-deep bg-clay-soft p-2.5 rounded-[10px]"
+            >
               {errorMsg}
             </div>
           )}
