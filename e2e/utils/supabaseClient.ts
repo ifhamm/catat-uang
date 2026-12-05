@@ -67,6 +67,7 @@ export async function createAuthenticatedSupabaseClient(): Promise<{
   client: SupabaseClient;
   userId: string;
   email: string;
+  accessToken: string;
 }> {
   const { supabaseUrl, supabaseAnonKey, email, password } = getE2ECredentials();
 
@@ -79,11 +80,42 @@ export async function createAuthenticatedSupabaseClient(): Promise<{
   });
 
   const { data, error } = await client.auth.signInWithPassword({ email, password });
-  if (error || !data.user) {
-    throw new Error(`Failed to sign in E2E user (${email}): ${error?.message ?? 'no user returned'}`);
+  if (error || !data.user || !data.session) {
+    throw new Error(`Failed to sign in E2E user (${email}): ${error?.message ?? 'no session returned'}`);
   }
 
-  return { client, userId: data.user.id, email };
+  return { client, userId: data.user.id, email, accessToken: data.session.access_token };
+}
+
+/**
+ * Returns today's YYYY-MM-DD date string matching `App.tsx` / `HistoryView.tsx`.
+ */
+export function getAppTodayDate(): string {
+  return new Date().toISOString().slice(0, 10);
+}
+
+/**
+ * Computes a past month's `YYYY-MM`, sample date (`YYYY-MM-15`), and Indonesian
+ * display title matching `HomeView.tsx`'s month navigation and header formatter.
+ */
+export function getPastMonthInfo(monthsAgo: number): {
+  month: string;
+  sampleDate: string;
+  displayTitle: string;
+} {
+  const currentMonth = new Date().toISOString().slice(0, 7);
+  const parts = currentMonth.split('-').map(Number);
+  const year = parts[0] ?? new Date().getUTCFullYear();
+  const mon = parts[1] ?? new Date().getUTCMonth() + 1;
+  const target = new Date(year, mon - 1 - monthsAgo, 1);
+  const targetMonth = `${target.getFullYear()}-${String(target.getMonth() + 1).padStart(2, '0')}`;
+  const displayTitle = target.toLocaleDateString('id-ID', { month: 'long', year: 'numeric' });
+
+  return {
+    month: targetMonth,
+    sampleDate: `${targetMonth}-15`,
+    displayTitle,
+  };
 }
 
 /**
@@ -94,20 +126,30 @@ export async function createAuthenticatedSupabaseClient(): Promise<{
 export class E2EDataManager {
   readonly tag: string;
   private readonly createdTransactionIds = new Set<string>();
-  private authContext: { client: SupabaseClient; userId: string } | null = null;
+  private hasTaggedData = false;
+  private authContext: { client: SupabaseClient; userId: string; accessToken: string } | null = null;
 
   constructor() {
     this.tag = `E2E-${crypto.randomBytes(4).toString('hex')}`;
   }
 
   tagDescription(label: string): string {
+    this.hasTaggedData = true;
     return `[${this.tag}] ${label}`;
   }
 
-  private async ensureAuth(): Promise<{ client: SupabaseClient; userId: string }> {
+  trackTransactionId(id: string): void {
+    this.createdTransactionIds.add(id);
+  }
+
+  private async ensureAuth(): Promise<{
+    client: SupabaseClient;
+    userId: string;
+    accessToken: string;
+  }> {
     if (!this.authContext) {
-      const { client, userId } = await createAuthenticatedSupabaseClient();
-      this.authContext = { client, userId };
+      const { client, userId, accessToken } = await createAuthenticatedSupabaseClient();
+      this.authContext = { client, userId, accessToken };
     }
     return this.authContext;
   }
@@ -117,21 +159,20 @@ export class E2EDataManager {
     return userId;
   }
 
+  async getAccessToken(): Promise<string> {
+    const { accessToken } = await this.ensureAuth();
+    return accessToken;
+  }
+
   async seedTransaction(input: SeedTransactionInput): Promise<TransactionRecord> {
     const { client, userId } = await this.ensureAuth();
-    const todayJakarta = new Intl.DateTimeFormat('en-CA', {
-      timeZone: 'Asia/Jakarta',
-      year: 'numeric',
-      month: '2-digit',
-      day: '2-digit',
-    }).format(new Date());
 
     const payload = {
       user_id: userId,
       type: input.type,
       amount_idr: input.amount_idr,
       currency: 'IDR',
-      occurred_on: input.occurred_on ?? todayJakarta,
+      occurred_on: input.occurred_on ?? getAppTodayDate(),
       category: input.category,
       description: this.tagDescription(input.description ?? 'Seeded transaction'),
       source: input.source ?? 'manual',
@@ -155,11 +196,32 @@ export class E2EDataManager {
   }
 
   /**
+   * Lists all transactions tagged by this test instance, including soft-deleted
+   * records, so specs can assert database state and optimistic concurrency fields.
+   */
+  async listTaggedTransactions(): Promise<TransactionRecord[]> {
+    const { client, userId } = await this.ensureAuth();
+
+    const { data, error } = await client
+      .from('transactions')
+      .select('*')
+      .eq('user_id', userId)
+      .ilike('description', `%[${this.tag}]%`)
+      .order('created_at', { ascending: false });
+
+    if (error) {
+      throw new Error(`Failed to list tagged E2E transactions: ${error.message}`);
+    }
+
+    return (data ?? []) as TransactionRecord[];
+  }
+
+  /**
    * Hard-deletes all transactions created by this test (by tracked IDs and
    * unique tag fallback) along with any linked `operations` idempotency records.
    */
   async cleanup(): Promise<void> {
-    if (!this.authContext && this.createdTransactionIds.size === 0) {
+    if (!this.authContext && this.createdTransactionIds.size === 0 && !this.hasTaggedData) {
       return;
     }
 
@@ -181,6 +243,7 @@ export class E2EDataManager {
 
     const ids = Array.from(this.createdTransactionIds);
     if (ids.length === 0) {
+      this.hasTaggedData = false;
       return;
     }
 
@@ -205,5 +268,6 @@ export class E2EDataManager {
     }
 
     this.createdTransactionIds.clear();
+    this.hasTaggedData = false;
   }
 }

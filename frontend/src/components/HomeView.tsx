@@ -97,19 +97,21 @@ export const HomeView: React.FC<HomeViewProps> = ({
       </div>
 
       {/* Monthly Summary — grounded ledger card */}
-      <div className="paper-card rounded-2xl p-5">
-        <span className="text-[13px] font-medium text-muted">Pengeluaran bulan ini</span>
+      <section aria-label="Ringkasan bulan ini" className="paper-card rounded-2xl p-5">
+        <div role="group" aria-label="Pengeluaran bulan ini">
+          <span className="text-[13px] font-medium text-muted">Pengeluaran bulan ini</span>
 
-        <div className="mt-1.5 flex items-baseline gap-1.5">
-          <span className="text-base font-semibold text-muted">Rp</span>
-          <span className="text-[2rem] leading-[1.1] font-bold text-ink tabular-nums tracking-tight">
-            {totalExpense.toLocaleString('id-ID')}
-          </span>
+          <div className="mt-1.5 flex items-baseline gap-1.5">
+            <span className="text-base font-semibold text-muted">Rp</span>
+            <span className="text-[2rem] leading-[1.1] font-bold text-ink tabular-nums tracking-tight">
+              {totalExpense.toLocaleString('id-ID')}
+            </span>
+          </div>
         </div>
 
         {/* Income & Balance separated by hairline rule */}
         <div className="grid grid-cols-2 mt-4 pt-4 border-t border-line">
-          <div className="pr-3.5 border-r border-line">
+          <div role="group" aria-label="Pemasukan" className="pr-3.5 border-r border-line">
             <div className="flex items-center gap-1.5 text-xs font-semibold text-sage-deep">
               <TrendingUp className="w-3.5 h-3.5" aria-hidden="true" />
               <span>Pemasukan</span>
@@ -119,7 +121,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
             </div>
           </div>
 
-          <div className="pl-3.5">
+          <div role="group" aria-label="Selisih" className="pl-3.5">
             <div className="flex items-center gap-1.5 text-xs font-semibold text-muted">
               <TrendingDown className="w-3.5 h-3.5" aria-hidden="true" />
               <span>Selisih</span>
@@ -154,7 +156,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
             </div>
           </div>
         )}
-      </div>
+      </section>
 
       {/* Quick Add Buttons */}
       <div className="grid grid-cols-2 gap-3">
@@ -239,7 +241,10 @@ export const HomeView: React.FC<HomeViewProps> = ({
         </div>
 
         {recorderError && (
-          <div className="mt-3 text-xs font-medium text-clay-deep bg-clay-soft px-3 py-1.5 rounded-[10px]">
+          <div
+            role="alert"
+            className="mt-3 text-xs font-medium text-clay-deep bg-clay-soft px-3 py-1.5 rounded-[10px]"
+          >
             {recorderError}
           </div>
         )}
@@ -272,6 +277,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
 
           {(isParsingImage || imageError) && (
             <p
+              role={imageError ? 'alert' : 'status'}
               className={`mt-2.5 text-center text-xs font-semibold ${
                 imageError ? 'text-clay-deep' : 'text-muted'
               }`}

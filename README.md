@@ -1,5 +1,7 @@
 # Catat Uang
 
+[![E2E Playwright Suite](https://github.com/ifhamm/catat-uang/actions/workflows/e2e.yml/badge.svg)](https://github.com/ifhamm/catat-uang/actions/workflows/e2e.yml)
+
 **Daily money tracking by voice or short text — an installable PWA with a warm "paper" design.**
 
 Record a note like *"makan nasi padang dua puluh lima ribu"* (or just type it), review the auto-detected amount, and save it. A single full-stack prototype built for the free tier: React PWA on Cloudflare, an Express API on Heroku, and Supabase for Postgres + authentication.
@@ -26,6 +28,7 @@ Record a note like *"makan nasi padang dua puluh lima ribu"* (or just type it), 
 14. [Security](#security)
 15. [Engineering Decisions & Gotchas](#engineering-decisions--gotchas)
 16. [Troubleshooting](#troubleshooting)
+17. [Automated E2E Testing (Playwright)](#automated-e2e-testing-playwright)
 
 ---
 
@@ -712,8 +715,20 @@ The backend's `SUPABASE_URL` doesn't match the project that issued the token, or
 
 ---
 
+## Automated E2E Testing (Playwright)
+
+This repository includes a co-located **Playwright + TypeScript** automation suite in [`e2e/`](./e2e/README.md), isolated from the `frontend/` Vite + Cloudflare Worker build and wired to GitHub Actions ([`.github/workflows/e2e.yml`](./.github/workflows/e2e.yml)).
+
+- **35 automated tests across 5 projects:** `api` (browserless HTTP contracts), `setup` (`storageState`), `unauth`, `chromium` (desktop), and `mobile-chrome` (Pixel 7 PWA viewport).
+- **Coverage:** Auth & route guards (`@smoke`), transaction CRUD + Undo + Quick Text NLP (`@crud`), parallel-safe monthly balance calculations (`@balance`), network fault injection & 503 auto-retry (`@fault`), API idempotency & optimistic concurrency (`@api`), automated WCAG 2.1 AA audits via `@axe-core/playwright` (`@a11y`), and PWA offline / 401 session-expiry resilience (`@resilience`).
+- **Parallel-safe isolation:** Uses `SUPABASE_ANON_KEY` + a dedicated E2E account (never Service Role Key) with unique `[E2E-<hex>]` tagging and automatic teardown in fixture `finally` blocks.
+
+See [`e2e/README.md`](./e2e/README.md) for the full architecture diagram, engineering trade-offs, local setup (`.env.e2e`), tag commands, and CI secrets reference.
+
+---
+
 ## Notes
 
 - UI copy, error messages, and category names are in Bahasa Indonesia; code and docs are in English.
 - Single-user today, but the schema, idempotency ledger, and per-user scoping are multi-user ready.
-- No test suite is wired yet (`npm test` in `backend` is the default placeholder script).
+- Automated coverage includes Worker API unit tests (`frontend`: `npm run test:worker`) and the root Playwright E2E/API/WCAG suite (`npm run test:e2e`).

@@ -1,0 +1,126 @@
+name: E2E Playwright Suite
+
+on:
+  push:
+    branches:
+      - main
+      - 'feat/**'
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+    inputs:
+      base_url:
+        description: 'Target BASE_URL override (optional)'
+        required: false
+        type: string
+      grep:
+        description: 'Playwright --grep tag filter (e.g. @smoke, @crud, @balance, @fault)'
+        required: false
+        type: string
+
+concurrency:
+  group: e2e-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify-app:
+    name: Typecheck, Worker Tests & App Build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+          cache-dependency-path: |
+            package-lock.json
+            frontend/package-lock.json
+
+      - name: Install and verify frontend + Worker
+        working-directory: frontend
+        run: |
+          npm ci
+          npm run typecheck:worker
+          npm run typecheck:sw
+          npm run test:worker
+          npm run build
+
+      - name: Install root E2E dependencies and typecheck
+        run: |
+          npm ci
+          npm run typecheck:e2e
+
+  playwright-e2e:
+    name: Playwright E2E
+    needs: verify-app
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      CI: 'true'
+      BASE_URL: ${{ inputs.base_url || secrets.E2E_BASE_URL || vars.E2E_BASE_URL || 'https://catat-uang.muhamadilhamfauzi18.workers.dev' }}
+      SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+      SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+      E2E_USER_EMAIL: ${{ secrets.E2E_USER_EMAIL }}
+      E2E_USER_PASSWORD: ${{ secrets.E2E_USER_PASSWORD }}
+      PLAYWRIGHT_GREP: ${{ inputs.grep }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+          cache-dependency-path: package-lock.json
+
+      - name: Install Playwright dependencies
+        run: npm ci
+
+      - name: Check required E2E secrets
+        id: secrets-check
+        shell: bash
+        run: |
+          if [ -z "$SUPABASE_URL" ] || [ -z "$SUPABASE_ANON_KEY" ] || [ -z "$E2E_USER_EMAIL" ] || [ -z "$E2E_USER_PASSWORD" ]; then
+            echo "::notice title=Playwright E2E skipped::Missing one or more required repository secrets (SUPABASE_URL, SUPABASE_ANON_KEY, E2E_USER_EMAIL, E2E_USER_PASSWORD)."
+            echo "configured=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "configured=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Install Chromium browser
+        if: steps.secrets-check.outputs.configured == 'true'
+        run: npx playwright install --with-deps chromium
+
+      - name: Run Playwright E2E suite
+        if: steps.secrets-check.outputs.configured == 'true'
+        shell: bash
+        run: |
+          if [ -n "$PLAYWRIGHT_GREP" ]; then
+            npx playwright test --grep "$PLAYWRIGHT_GREP"
+          else
+            npx playwright test
+          fi
+
+      - name: Upload Playwright HTML report
+        if: always() && steps.secrets-check.outputs.configured == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: playwright-report/
+          retention-days: 14
+          if-no-files-found: ignore
+
+      - name: Upload failure traces and screenshots
+        if: failure() && steps.secrets-check.outputs.configured == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-test-results
+          path: test-results/
+          retention-days: 14
+          if-no-files-found: ignore

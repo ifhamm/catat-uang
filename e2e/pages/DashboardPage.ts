@@ -17,6 +17,13 @@ export class DashboardPage {
   readonly recentHeading: Locator;
   readonly homeNavButton: Locator;
   readonly historyNavButton: Locator;
+  readonly summaryRegion: Locator;
+  readonly expenseGroup: Locator;
+  readonly incomeGroup: Locator;
+  readonly balanceGroup: Locator;
+  readonly undoToast: Locator;
+  readonly undoButton: Locator;
+  readonly imageErrorAlert: Locator;
 
   constructor(page: Page) {
     this.page = page;
@@ -35,6 +42,13 @@ export class DashboardPage {
     this.recentHeading = page.getByRole('heading', { name: 'Catatan terbaru' });
     this.homeNavButton = page.getByRole('button', { name: 'Beranda' });
     this.historyNavButton = page.getByRole('button', { name: 'Riwayat' });
+    this.summaryRegion = page.getByRole('region', { name: 'Ringkasan bulan ini' });
+    this.expenseGroup = this.summaryRegion.getByRole('group', { name: 'Pengeluaran bulan ini' });
+    this.incomeGroup = this.summaryRegion.getByRole('group', { name: 'Pemasukan' });
+    this.balanceGroup = this.summaryRegion.getByRole('group', { name: 'Selisih' });
+    this.undoToast = page.getByRole('status').filter({ hasText: 'Tersimpan' });
+    this.undoButton = this.undoToast.getByRole('button', { name: /Urungkan/i });
+    this.imageErrorAlert = page.getByRole('alert');
   }
 
   async goto(): Promise<void> {
@@ -61,5 +75,58 @@ export class DashboardPage {
 
   async openHome(): Promise<void> {
     await this.homeNavButton.click();
+  }
+
+  async openQuickIncome(): Promise<void> {
+    await this.quickIncomeButton.click();
+  }
+
+  async openQuickExpense(): Promise<void> {
+    await this.quickExpenseButton.click();
+  }
+
+  async openQuickText(): Promise<void> {
+    await this.quickTextButton.click();
+  }
+
+  async navigateMonthsBack(steps: number, expectedMonthTitle: string): Promise<void> {
+    for (let i = 0; i < steps; i++) {
+      await Promise.all([
+        this.page.waitForResponse(
+          (res) => res.url().includes('/api/summary') && res.status() === 200
+        ),
+        this.prevMonthButton.click(),
+      ]);
+    }
+    await expect(this.page.getByText(expectedMonthTitle, { exact: false })).toBeVisible();
+  }
+
+  async expectSummaryAmounts({
+    expense,
+    income,
+    balance,
+  }: {
+    expense: string;
+    income: string;
+    balance: string;
+  }): Promise<void> {
+    await expect(this.expenseGroup).toContainText(expense);
+    await expect(this.incomeGroup).toContainText(income);
+    await expect(this.balanceGroup).toContainText(balance);
+    if (!balance.startsWith('-')) {
+      await expect(this.balanceGroup).not.toContainText('-Rp');
+    }
+  }
+
+  async uploadScreenshotViaPicker(buffer: Buffer, fileName = 'receipt.png'): Promise<void> {
+    const [fileChooser] = await Promise.all([
+      this.page.waitForEvent('filechooser'),
+      this.screenshotButton.click(),
+    ]);
+    await fileChooser.setFiles({
+      name: fileName,
+      mimeType: 'image/png',
+      buffer,
+    });
   }
 }

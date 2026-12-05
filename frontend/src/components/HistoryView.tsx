@@ -230,9 +230,16 @@ export const HistoryView: React.FC<HistoryViewProps> = ({
       {/* Transaction Detail Dialog */}
       {selectedTx && (
         <div className="fixed inset-0 bg-ink/35 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 animate-fade-in">
-          <div className="sheet w-full max-w-md rounded-t-2xl sm:rounded-2xl border-t sm:border border-line p-6 pb-[calc(1.5rem+env(safe-area-inset-bottom))] sm:pb-6 animate-slide-up space-y-5 text-ink">
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="tx-detail-modal-title"
+            className="sheet w-full max-w-md rounded-t-2xl sm:rounded-2xl border-t sm:border border-line p-6 pb-[calc(1.5rem+env(safe-area-inset-bottom))] sm:pb-6 animate-slide-up space-y-5 text-ink"
+          >
             <div className="flex items-center justify-between border-b border-line pb-3">
-              <span className="text-[13px] font-bold text-ink">Detail catatan</span>
+              <h2 id="tx-detail-modal-title" className="text-[13px] font-bold text-ink">
+                Detail catatan
+              </h2>
               <button
                 type="button"
                 onClick={() => setSelectedTx(null)}

@@ -103,11 +103,19 @@ export const TransactionDraftModal: React.FC<TransactionDraftModalProps> = ({
 
   return (
     <div className="fixed inset-0 bg-ink/35 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 animate-fade-in">
-      <div className="sheet w-full max-w-md rounded-t-2xl sm:rounded-2xl border-t sm:border border-line max-h-[92vh] flex flex-col overflow-hidden animate-slide-up text-ink">
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="tx-draft-modal-title"
+        className="sheet w-full max-w-md rounded-t-2xl sm:rounded-2xl border-t sm:border border-line max-h-[92vh] flex flex-col overflow-hidden animate-slide-up text-ink"
+      >
         {/* Header */}
         <div className="px-6 py-4 border-b border-line flex items-center justify-between">
           <div>
-            <h2 className="text-[15px] font-bold text-ink tracking-tight">
+            <h2
+              id="tx-draft-modal-title"
+              className="text-[15px] font-bold text-ink tracking-tight"
+            >
               {titleBySource[draft.source] || 'Periksa catatan'}
             </h2>
             <p className="text-xs text-muted mt-0.5">
@@ -250,7 +258,10 @@ export const TransactionDraftModal: React.FC<TransactionDraftModalProps> = ({
           </div>
 
           {errorMsg && (
-            <div className="p-3 bg-clay-soft border border-clay/25 rounded-[10px] text-xs font-medium text-clay-deep">
+            <div
+              role="alert"
+              className="p-3 bg-clay-soft border border-clay/25 rounded-[10px] text-xs font-medium text-clay-deep"
+            >
               {errorMsg}
             </div>
           )}
