@@ -3,12 +3,13 @@ import { getPastMonthInfo } from '../utils/supabaseClient';
 
 test.describe('Monthly balance calculation and category aggregation', () => {
   test('calculates monthly totals, top categories, and transitions from positive to negative net balance @balance', async (
-    { dashboardPage, transactionModal, e2eData },
+    { dashboardPage, transactionModal, e2eData, page },
     testInfo
   ) => {
     // Isolate desktop and mobile projects into distinct past months so parallel runs never collide
     const monthsAgo = testInfo.project.name === 'mobile-chrome' ? 3 : 2;
     const targetMonth = getPastMonthInfo(monthsAgo);
+    const currentMonth = getPastMonthInfo(0).month;
 
     await e2eData.seedTransaction({
       type: 'INCOME',
@@ -32,7 +33,16 @@ test.describe('Monthly balance calculation and category aggregation', () => {
       description: 'Tiket commuter',
     });
 
-    await dashboardPage.goto();
+    // Wait for the initial current-month summary fetch to settle before stepping backward
+    await Promise.all([
+      page.waitForResponse(
+        (res) =>
+          res.url().includes('/api/summary') &&
+          res.url().includes(`month=${currentMonth}`) &&
+          res.status() === 200
+      ),
+      dashboardPage.goto(),
+    ]);
     await dashboardPage.expectLoaded();
     await dashboardPage.navigateMonthsBack(monthsAgo, targetMonth.displayTitle);
 

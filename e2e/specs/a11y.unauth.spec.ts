@@ -7,6 +7,8 @@ test.describe('Unauthenticated accessibility audit (WCAG 2.1 AA)', () => {
   test('Login, Register, and Forgot Password views have zero WCAG 2.1 AA violations @a11y', async ({
     page,
   }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+
     await page.goto('/');
     await expect(page.getByRole('heading', { name: 'Catat Uang' })).toBeVisible();
 

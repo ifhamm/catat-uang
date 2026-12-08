@@ -1,4 +1,5 @@
 import { expect, type Locator, type Page } from '@playwright/test';
+import { getPastMonthInfo } from '../utils/supabaseClient';
 
 export class DashboardPage {
   readonly page: Page;
@@ -90,10 +91,14 @@ export class DashboardPage {
   }
 
   async navigateMonthsBack(steps: number, expectedMonthTitle: string): Promise<void> {
-    for (let i = 0; i < steps; i++) {
+    for (let step = 1; step <= steps; step++) {
+      const expectedMonth = getPastMonthInfo(step).month;
       await Promise.all([
         this.page.waitForResponse(
-          (res) => res.url().includes('/api/summary') && res.status() === 200
+          (res) =>
+            res.url().includes('/api/summary') &&
+            res.url().includes(`month=${expectedMonth}`) &&
+            res.status() === 200
         ),
         this.prevMonthButton.click(),
       ]);

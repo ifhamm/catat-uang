@@ -10,6 +10,9 @@ test.describe('Authenticated accessibility audit (WCAG 2.1 AA)', () => {
     quickTextModal,
     page,
   }) => {
+    // Settle CSS fade/slide-up animations instantly so axe-core measures final contrast, not mid-opacity frames
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+
     await dashboardPage.goto();
     await dashboardPage.expectLoaded();
 
@@ -37,9 +40,10 @@ test.describe('Authenticated accessibility audit (WCAG 2.1 AA)', () => {
     await quickTextModal.dialog.getByRole('button', { name: 'Tutup' }).click();
     await expect(quickTextModal.dialog).toBeHidden();
 
-    // Audit History view
+    // Audit History view once transactions finish loading
     await dashboardPage.openHistory();
     await expect(page.getByRole('button', { name: 'Semua', exact: true })).toBeVisible();
+    await expect(page.getByText('Memuat catatan…')).toBeHidden();
 
     const historyResults = await new AxeBuilder({ page }).withTags(WCAG_TAGS).analyze();
     expect(historyResults.violations, 'History view WCAG violations').toEqual([]);
