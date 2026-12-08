@@ -5,12 +5,19 @@
   "scripts": {
     "test:e2e": "playwright test",
     "test:e2e:smoke": "playwright test --grep @smoke",
+    "test:e2e:crud": "playwright test --grep @crud",
+    "test:e2e:balance": "playwright test --grep @balance",
+    "test:e2e:fault": "playwright test --grep @fault",
+    "test:e2e:api": "playwright test --grep @api",
+    "test:e2e:a11y": "playwright test --grep @a11y",
+    "test:e2e:resilience": "playwright test --grep @resilience",
     "test:e2e:ui": "playwright test --ui",
     "test:e2e:headed": "playwright test --headed",
     "test:e2e:report": "playwright show-report",
     "typecheck:e2e": "tsc -p e2e/tsconfig.json --noEmit"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
     "@playwright/test": "^1.65.2",
     "@supabase/supabase-js": "^2.120.0",
     "@types/node": "^26.6.11",

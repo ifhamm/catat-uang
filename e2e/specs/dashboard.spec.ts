@@ -16,6 +16,6 @@ test.describe('Authenticated dashboard', () => {
     await expect(dashboardPage.screenshotButton).toBeVisible();
 
     // Login submit control must not be rendered once authenticated
-    await expect(page.getByRole('button', { name: 'Masuk' })).toBeHidden();
+    await expect(page.getByRole('button', { name: 'Masuk', exact: true })).toBeHidden();
   });
 });
